@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running a Self-Hosted Linux Homelab — Jean-Claude McGeer</title>
+<meta name="description" content="Jean-Claude McGeer on running a self-hosted Linux homelab with Docker, Pi-hole, Unbound, Caddy, Tailscale and Oracle Cloud.">
+<meta name="author" content="Jean-Claude McGeer">
+<link rel="canonical" href="https://siafulinux.github.io/write-ups/self-hosted-linux-homelab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Running a Self-Hosted Linux Homelab — Jean-Claude McGeer">
+<meta property="og:description" content="Jean-Claude McGeer on running a self-hosted Linux homelab with Docker, Pi-hole, Unbound, Caddy, Tailscale and Oracle Cloud.">
+<meta property="og:url" content="https://siafulinux.github.io/write-ups/self-hosted-linux-homelab/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Running a Self-Hosted Linux Homelab — Jean-Claude McGeer">
+<meta name="twitter:description" content="Jean-Claude McGeer on running a self-hosted Linux homelab with Docker, Pi-hole, Unbound, Caddy, Tailscale and Oracle Cloud.">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site"><p class="prompt">$ whoami</p><p class="headline">Jean-Claude McGeer — Cybersecurity &amp; Penetration Testing | Linux Systems | Technical Support</p></header>
+<nav><a href="../../">Home</a><a href="../../about/">About</a><a href="../../projects/">Projects</a><a href="../../write-ups/">Write-ups</a><a href="https://github.com/siafulinux">GitHub</a><a href="https://www.linkedin.com/in/siafulinux">LinkedIn</a></nav>
+<main>
+<h1>Running a Self-Hosted Linux Homelab</h1><p class="meta">By Jean-Claude McGeer</p>
+<section><h2>The setup</h2><p>My home lab runs on Linux with services in Docker containers. Pi-hole handles network-wide DNS filtering, Unbound acts as the recursive resolver behind it, Caddy serves local web services, Tailscale provides private remote access without exposing ports to the internet, and a small Oracle Cloud node stays always on.</p>
+<h2>DNS you control</h2><p>Pointing Pi-hole at Unbound instead of a public resolver means queries are resolved recursively from the root rather than handed to a third party. It also means when DNS breaks, everything looks broken — which teaches you to check resolution first, before blaming the application.</p>
+<h2>Containers, kept boring</h2><p>Docker keeps each service isolated and rebuildable. The discipline that matters is not the tooling; it is writing down how each service is configured so a rebuild is a procedure, not archaeology. My <a href="https://github.com/siafulinux/PiHole-Unbound-Squid-install-script">PiHole-Unbound-Squid install script</a> exists for exactly that reason.</p>
+<h2>Private access with Tailscale</h2><p>Tailscale lets me reach home services remotely over an encrypted mesh instead of opening ports. Fewer exposed services means a smaller attack surface — a principle that applies just as well outside a homelab.</p>
+<p>See the <a href="../../projects/self-hosted-linux-lab/">self-hosted Linux lab project page</a> or <a href="../">more write-ups</a>.</p></section>
+</main>
+<footer><p>&copy; 2026 Jean-Claude McGeer &middot; <a href="mailto:siafulinux@gmail.com">siafulinux@gmail.com</a> &middot; <a href="https://github.com/siafulinux">github.com/siafulinux</a> &middot; <a href="https://www.linkedin.com/in/siafulinux">linkedin.com/in/siafulinux</a></p></footer>
+</body>
+</html>

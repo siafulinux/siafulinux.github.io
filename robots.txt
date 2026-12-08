@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://siafulinux.github.io/sitemap.xml
