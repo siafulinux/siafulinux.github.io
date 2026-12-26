@@ -47,8 +47,44 @@ h1 .accent{background:linear-gradient(100deg,#57e389,#38d6f2 70%);-webkit-backgr
 .term-hint{font-family:ui-monospace,monospace;font-size:.66rem;color:#7fae90;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
 .webdev-banner{border:1px solid rgba(87,227,137,.45);background:linear-gradient(120deg,rgba(29,185,84,.16),rgba(56,214,242,.08));border-radius:20px;padding:26px;display:flex;justify-content:space-between;gap:22px;align-items:center;flex-wrap:wrap;box-shadow:0 0 38px rgba(29,185,84,.18)}
 @media(max-width:860px){.hero-grid{grid-template-columns:1fr}.terminal{min-height:390px}.term-body{max-height:320px}}
+
+/* mobile fix 2026-12-26 */
+header{z-index:100;background:#04120a}
+section[id]{scroll-margin-top:110px}
+.navcta{white-space:nowrap;display:inline-block;flex:none}
+@media(max-width:700px){
+ header{padding:10px 14px}
+ header nav{flex-wrap:nowrap;gap:10px}
+ .brand{font-size:.95rem;white-space:nowrap}
+ .navlinks{display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;white-space:nowrap;max-width:100%}
+ .navlinks::-webkit-scrollbar{display:none}
+ /* links row sits under brand row */
+ header nav{flex-wrap:wrap}
+ .navlinks{order:3;flex-basis:100%;padding:6px 0 2px;font-size:.92rem}
+ .navlinks a{padding:4px 2px}
+ .navcta{margin-left:auto;padding:8px 14px;font-size:.9rem}
+ section,footer{padding:20px 14px}
+ .hero{padding:28px 14px 24px}
+ h1{font-size:2.4rem}h2{font-size:1.55rem}
+ .lede{font-size:1.02rem}
+ .kicker{font-size:.62rem;letter-spacing:.1em}
+ .role{letter-spacing:.08em;font-size:.75rem}
+ .actions{gap:9px}.actions .btn,.actions .btn-ghost{padding:13px 18px;font-size:.98rem}
+ .stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .proof{grid-template-columns:1fr 1fr;gap:10px}
+ .proof div{padding:13px}.proof b{font-size:1.2rem}
+ .grid{grid-template-columns:1fr;gap:14px}
+ .card,.glass{padding:17px}
+ .terminal{min-height:0;padding:15px 14px}
+ .term-body{min-height:210px;max-height:300px;font-size:.82rem}
+ .term-form .prompt{font-size:.82rem}
+ .webdev-banner{padding:20px}
+ body{padding-bottom:92px}
+ .stickycta{transition:opacity .25s,transform .25s}
+ .stickycta.hide{opacity:0;pointer-events:none;transform:translateY(16px)}
+}
 </style></head><body>
-<header><nav><div class="brand">🐜 SIAFU LINUX</div><div><a href="#web-development">Web Development</a> · <a href="#work">Live Work</a> · <a href="#projects">Projects</a> · <a href="#writing">Writing</a> · <a href="#skills">Skills</a> · <a href="#contact">Contact</a> <a class="navcta" href="#contact">Build my website →</a></div></nav></header>
+<header><nav><div class="brand">🐜 SIAFU LINUX</div><div class="navlinks"><a href="#web-development">Web Development</a> · <a href="#work">Live Work</a> · <a href="#projects">Projects</a> · <a href="#writing">Writing</a> · <a href="#skills">Skills</a> · <a href="#contact">Contact</a></div><a class="navcta" href="#contact">Build my website →</a></nav></header>
 <section class="hero"><div class="hero-grid">
 <div>
 <p class="kicker"><span class="dotlive"></span> Available for work · Georgia, United States</p>
@@ -139,4 +175,6 @@ input.addEventListener('keydown',function(e){
 document.querySelectorAll('a[href="#terminal"]').forEach(function(a){a.addEventListener('click',function(){setTimeout(function(){input.focus();},80);});});
 })();
 </script>
+
+<script>(function(){var c=document.querySelector('.stickycta'),t=document.getElementById('contact');if(!c||!t||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){c.classList.toggle('hide',e[0].isIntersecting);},{threshold:.12}).observe(t);})();</script>
 </body></html>
