@@ -145,6 +145,8 @@ section[id]{scroll-margin-top:110px}
 .show-dots button.active{background:#57e389}
 @media(max-width:860px){.build-grid{grid-template-columns:1fr}.showcase{position:static;order:2}.build-form .row2,.build-form .checks{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.show-slide{transition:none}.show-slide.active img{animation:none}}
+
+.term-body .divider{color:#14532d;margin:6px 0 2px;user-select:none}
 </style></head><body>
 <header><nav><div class="brand">🐜 SIAFU LINUX</div><div class="navlinks"><a href="#web-development">Web Development</a> · <a href="#work">Live Work</a> · <a href="#projects">Projects</a> · <a href="#writing">Writing</a> · <a href="#skills">Skills</a> · <a href="#contact">Contact</a></div><a class="navcta" href="#contact">Build my website →</a></nav></header>
 <section class="hero"><div class="hero-grid">
@@ -343,27 +345,58 @@ function finish(){
 }
 
 var game=null;
-var hackWords=['SERVER','ROUTER','CIPHER','PACKET','SOCKET','KERNEL','DAEMON','VECTOR','SIGNAL','ACCESS','BREACH','STATIC','BINARY','CODING','HACKER','TROJAN'];
+var hackWords={
+SERVER:'It serves files and answers requests.',ROUTER:'It decides where your packets go next.',
+CIPHER:'It scrambles a message so only the key can read it.',PACKET:'A small chunk of data travelling the network.',
+SOCKET:'An endpoint where two programs talk.',KERNEL:'The core of the operating system.',
+DAEMON:'A background process that never sleeps.',VECTOR:'It has direction and magnitude — or carries a payload.',
+SIGNAL:'It travels the wire carrying meaning.',ACCESS:'What the lock is denying you.',
+BREACH:'A hole in the wall nobody wanted.',STATIC:'Noise on the line, or a page that never changes.',
+BINARY:'Ones and zeros, all the way down.',CODING:'Turning coffee into software.',
+HACKER:'Someone who takes things apart to see how they work.',TROJAN:'A gift that is not what it seems.',
+PHISHING:'Fake bait for real passwords.',MALWARE:'Software with bad intentions.',
+FIREWALL:'It stands between you and the bad traffic.',PASSWORD:'The thing you are trying to guess.',
+TERMINAL:'You are looking at one right now.',LINUX:'The penguin runs this place.',
+BYPASS:'Going around the checkpoint instead of through it.',DECODE:'Turning scrambled back into readable.',
+ENCODE:'Turning readable into scrambled.',UPLINK:'The path from here to up there.',
+PROXY:'It speaks to the server so you do not have to.',DIALUP:'It used to sing to the phone line.'};
 function likeness(a,b){var n=0;for(var i=0;i<a.length;i++){if(a[i]===b[i])n++;}return n;}
-function traceBar(pct){var filled=Math.round(pct/10),bar='';for(var i=0;i<10;i++)bar+=i<filled?'█':'░';return '['+bar+'] '+pct+'%';}
+function misplaced(a,b){
+ var rest={},n=0,i;
+ for(i=0;i<b.length;i++){if(a[i]!==b[i])rest[b[i]]=(rest[b[i]]||0)+1;}
+ for(i=0;i<a.length;i++){if(a[i]!==b[i]&&rest[a[i]]>0){n++;rest[a[i]]--;}}
+ return n;
+}
+function traceBar(pct){pct=Math.min(100,pct);var filled=Math.round(pct/10),bar='';for(var i=0;i<10;i++)bar+=i<filled?'█':'░';return '['+bar+'] '+pct+'%';}
 function startHack(){
- var pool=hackWords.slice();
+ out.innerHTML='';
+ line('siafu@linux:~$ hack','cmdline');
+ var pool=Object.keys(hackWords).filter(function(w){return w.length===6;});
  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
- var candidates=pool.slice(0,8);
- game={password:candidates[Math.floor(Math.random()*candidates.length)],candidates:candidates,attempts:4,tried:{}};
+ var candidates=pool.slice(0,10);
+ game={password:candidates[Math.floor(Math.random()*candidates.length)],candidates:candidates,attempts:4,trace:0,tried:{},hintUsed:false,wrong:0};
  var rows=[];
  for(var r=0;r<candidates.length;r+=2){
   rows.push('  ['+(r+1)+'] '+candidates[r]+'    ['+(r+2)+'] '+candidates[r+1]);
  }
  processSteps(['probing target','bypassing firewall','password lock engaged'],function(){
-  stream('⚠ TRACEBREAKER — unauthorized access detected\nOne of these is the password. 4 attempts before the trace completes.\n'+rows.join('\n')+'\nType a word or its number. Likeness = letters in the right place.\n`quit` to disconnect.','game',finish);
+  stream('⚠ TRACEBREAKER — unauthorized access detected\nOne of these 10 is the password. 4 attempts before the trace completes.\n'+rows.join('\n')+'\nType a word or its number. Likeness = right letter, right place.\nMisplaced = right letter, wrong place. Stuck? Type `hint` (trace +15%).\n`quit` to disconnect.','game',finish);
+ });
+}
+function hintHack(){
+ if(game.hintUsed){
+  stream('No more hints — the trace is listening.','warn',finish);return;
+ }
+ game.hintUsed=true;game.trace=Math.min(95,game.trace+15);
+ processSteps(['intercepting hint'],function(){
+  stream('💡 Hint: '+hackWords[game.password]+'\nTrace '+traceBar(game.trace)+' · '+game.attempts+(game.attempts===1?' attempt':' attempts')+' left','game',finish);
  });
 }
 function guessHack(raw){
  var g=raw.trim().toUpperCase();
- if(/^[1-8]$/.test(g))g=game.candidates[parseInt(g,10)-1];
+ if(/^(10|[1-9])$/.test(g))g=game.candidates[parseInt(g,10)-1];
  if(game.candidates.indexOf(g)===-1){
-  stream('"'+raw.trim()+'" is not on the candidate list — no attempt used.\nType a listed word or its number, or `quit`.','warn',finish);
+  stream('"'+raw.trim()+'" is not on the candidate list — no attempt used.\nType a listed word or its number, `hint`, or `quit`.','warn',finish);
   return;
  }
  if(game.tried[g]){
@@ -371,7 +404,7 @@ function guessHack(raw){
   return;
  }
  game.tried[g]=true;
- var like=likeness(g,game.password);
+ var like=likeness(g,game.password),mis=misplaced(g,game.password);
  processSteps(['injecting '+g,'comparing signature'],function(){
   if(g===game.password){
    var used=5-game.attempts;
@@ -379,13 +412,14 @@ function guessHack(raw){
    stream('ACCESS GRANTED ✓\nPassword cracked in '+used+(used===1?' attempt':' attempts')+'. Trace evaded.\nType `hack` to play again.','ok',finish);
    return;
   }
-  game.attempts--;
-  var pct=(4-game.attempts)*25;
-  if(game.attempts<=0){
+  game.attempts--;game.wrong++;game.trace=Math.min(100,game.trace+25);
+  if(game.attempts<=0||game.trace>=100){
    var pw=game.password;game=null;
-   stream('✗ ACCESS DENIED — likeness '+like+'/6\nTRACE COMPLETE '+traceBar(100)+'\nConnection terminated. The password was '+pw+'.\nType `hack` to try again.','trace',finish);
+   stream('✗ ACCESS DENIED — likeness '+like+'/6 · misplaced '+mis+'\nTRACE COMPLETE '+traceBar(100)+'\nConnection terminated. The password was '+pw+'.\nType `hack` to try again.','trace',finish);
   }else{
-   stream('✗ ACCESS DENIED — likeness '+like+'/6\nTrace '+traceBar(pct)+' · '+game.attempts+(game.attempts===1?' attempt':' attempts')+' left','trace',finish);
+   var msg='✗ ACCESS DENIED — likeness '+like+'/6 · misplaced '+mis+'\nTrace '+traceBar(game.trace)+' · '+game.attempts+(game.attempts===1?' attempt':' attempts')+' left';
+   if(game.wrong===2&&!game.hintUsed){game.hintUsed=true;msg+='\n💡 Intercepted hint: '+hackWords[game.password];}
+   stream(msg,'trace',finish);
   }
  });
 }
@@ -393,6 +427,8 @@ function run(raw){
  var c=(raw||'').trim(); if(!c)return;
  if(busy){queue.push(c);return;}
  busy=true;cancelled=false;
+ var key0=c.toLowerCase().split(/\s+/)[0];key0=aliases[key0]||key0;
+ if(!game&&key0!=='hack'&&key0!=='clear'&&out.children.length)line('─'.repeat(46),'divider');
  line('siafu@linux:~$ '+c,'cmdline'); hist.push(c); hi=hist.length;
  var key=c.toLowerCase().split(/\s+/)[0]; key=aliases[key]||key;
  if(game){
@@ -400,7 +436,9 @@ function run(raw){
    game=null;
    processSteps(['closing connection'],function(){stream('Disconnected. Trace lost. Type `hack` to play again.','muted',finish);});
   }else if(key==='help'){
-   stream('TRACEBREAKER: type a candidate word or its number.\nLikeness = letters in the right place. `quit` to disconnect.','game',finish);
+   stream('TRACEBREAKER: type a candidate word or its number.\nLikeness = right letter, right place. Misplaced = right letter, wrong place.\n`hint` for a clue (trace +15%, once). `quit` to disconnect.','game',finish);
+  }else if(key==='hint'){
+   hintHack();
   }else{
    guessHack(c);
   }
