@@ -115,6 +115,36 @@ section[id]{scroll-margin-top:110px}
 .stats a,.proof a{color:#57e389;text-decoration:underline;text-underline-offset:3px}
 .stats a:hover,.proof a:hover{color:#38d6f2}
 .term-body a{color:#38d6f2;text-decoration:underline;text-underline-offset:3px}
+
+/* build form + showcase carousel 2026-12-30 */
+.build-grid{display:grid;grid-template-columns:minmax(300px,.85fr) 1.15fr;gap:22px;align-items:start}
+.build-form label{display:block;font-size:.82rem;color:#9fd8b4;margin:12px 0 2px;letter-spacing:.03em}
+.build-form input,.build-form select,.build-form textarea{margin:4px 0 0}
+.build-form select{width:100%;padding:12px;border-radius:10px;border:1px solid #2c5;background:#0a1f12;color:#fff}
+.build-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.build-form fieldset{border:1px solid rgba(87,227,137,.3);border-radius:10px;margin:14px 0 0;padding:10px 12px}
+.build-form legend{font-size:.82rem;color:#9fd8b4;padding:0 6px}
+.build-form .checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.build-form .checks label{display:flex;gap:8px;align-items:center;margin:0;color:#e8f5ec;font-size:.9rem;cursor:pointer}
+.build-form .checks input{width:auto;margin:0;accent-color:#1db954}
+.build-form button{width:100%;margin-top:16px}
+.build-form .fine{font-size:.8rem;color:#9fd8b4;margin:10px 0 0}
+.showcase{position:sticky;top:18px}
+.show-frame{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(87,227,137,.4);background:#04140a;aspect-ratio:16/10;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.show-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
+.show-slide.active{opacity:1;pointer-events:auto}
+.show-slide img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.show-slide.active img{animation:kenburns 6s ease forwards}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.06)}}
+.show-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(transparent,rgba(2,10,5,.92));color:#e8f5ec}
+.show-cap b{font-size:1.05rem}
+.show-cap span{display:block;font-size:.85rem;color:#9fd8b4;margin-top:2px}
+.show-cap a{color:#38d6f2}
+.show-dots{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.show-dots button{width:10px;height:10px;padding:0;border-radius:50%;background:rgba(87,227,137,.3)}
+.show-dots button.active{background:#57e389}
+@media(max-width:860px){.build-grid{grid-template-columns:1fr}.showcase{position:static;order:2}.build-form .row2,.build-form .checks{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.show-slide{transition:none}.show-slide.active img{animation:none}}
 </style></head><body>
 <header><nav><div class="brand">🐜 SIAFU LINUX</div><div class="navlinks"><a href="#web-development">Web Development</a> · <a href="#work">Live Work</a> · <a href="#projects">Projects</a> · <a href="#writing">Writing</a> · <a href="#skills">Skills</a> · <a href="#contact">Contact</a></div><a class="navcta" href="#contact">Build my website →</a></nav></header>
 <section class="hero"><div class="hero-grid">
@@ -152,12 +182,69 @@ section[id]{scroll-margin-top:110px}
 <section id="writing"><h2>Technical writing</h2><div class="grid"><article class="card"><div class="meta">Forensics · 2 min</div><h3>Recovering deleted files on Linux with PhotoRec — and the GUI I built around it</h3><p>Signature-based carving recovers files when the filesystem cannot. Here is how it works, how to avoid destroying the evidence, and why I wrapped it in a desktop interface.</p></article><article class="card"><div class="meta">Infrastructure · 2 min</div><h3>A self-hosted DNS stack: Pi-hole, Unbound and Squid without leaking queries</h3><p>Filtering alone still tells your upstream resolver everything you look up. Adding local recursion closes that gap — and introduces a few sharp edges worth knowing about.</p></article><article class="card"><div class="meta">Security · 3 min</div><h3>What 18 years of internal support taught me about application security</h3><p>Most security failures I have seen were not attacks. They were conveniences that outlived their assumptions — starting with the internal PHP application everyone trusted.</p></article><article class="card"><div class="meta">Infrastructure · 2 min</div><h3>Hardening a public Linux server without locking yourself out</h3><p>Key-only SSH, a default-deny firewall and a private tailnet — applied in an order that keeps you able to fix your own mistakes.</p></article></div></section>
 <section id="skills"><h2>Skills</h2><div class="grid"><div class="card"><h3>Linux &amp; Infrastructure</h3><p>Linux administration, Docker &amp; Compose, Networking &amp; DNS, Caddy &amp; TLS, Bash automation</p></div><div class="card"><h3>Security</h3><p>Linux hardening, Nmap, Wireshark, Burp Suite, Hashcat, Digital forensics basics</p></div><div class="card"><h3>Development</h3><p>PHP, MySQL, Python, JavaScript, FastAPI, Kotlin &amp; Android</p></div><div class="card"><h3>Support &amp; Operations</h3><p>End-user support, Hardware &amp; peripherals, EHR systems (CPSI, T-Systems), Documentation, Backup &amp; recovery</p></div></div>
 <p>Currently completing WGU Academy's Introduction to IT course, required for admission to WGU's B.S. in Cybersecurity and Information Assurance.</p></section>
-<section id="contact"><h2>Request your website build</h2><p>Tell me what your business needs — new site, rebuild, or fixes. Employers: this same form reaches me for IT support / web roles.</p><div class="glass">
+<section id="contact"><h2>Request your website build</h2><p>Tell me what your business needs — the more detail, the better the quote. Employers: this same form reaches me for IT support / web roles.</p>
+<div class="build-grid">
+<div class="glass build-form">
 <form action="https://formsubmit.co/siafulinux+consult@gmail.com" method="POST">
-<input type="hidden" name="_subject" value="[Siafu Linux website] Consultation request">
-<input name="name" placeholder="Your name" required><input type="email" name="email" placeholder="Your email" required>
-<textarea name="message" rows="5" placeholder="What do you need built, fixed, or supported?" required></textarea>
-<button type="submit">Send build request →</button></form></div></section>
+<input type="hidden" name="_subject" value="[Siafu Linux website] Build request">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label for="bf-name">Your name *</label><input id="bf-name" name="name" placeholder="Your name" required>
+<label for="bf-email">Your email *</label><input id="bf-email" type="email" name="email" placeholder="you@example.com" required>
+<label for="bf-business">Business name</label><input id="bf-business" name="business" placeholder="Business or organisation">
+<label for="bf-type">What do you need? *</label>
+<select id="bf-type" name="project_type" required>
+<option value="">Choose one…</option>
+<option>New website</option>
+<option>Rebuild / redesign of existing site</option>
+<option>Fixes or updates to existing site</option>
+<option>Online shop / product catalogue</option>
+<option>IT support / Linux help</option>
+<option>Employer — IT / web role</option>
+<option>Something else</option>
+</select>
+<label for="bf-current">Current website (if any)</label><input id="bf-current" name="current_website" placeholder="example.com">
+<fieldset><legend>Features you might need</legend><div class="checks">
+<label><input type="checkbox" name="features" value="Product catalogue / shop">Product catalogue / shop</label>
+<label><input type="checkbox" name="features" value="Online payments">Online payments</label>
+<label><input type="checkbox" name="features" value="Booking / appointments">Booking / appointments</label>
+<label><input type="checkbox" name="features" value="Photo gallery">Photo gallery</label>
+<label><input type="checkbox" name="features" value="Reviews">Customer reviews</label>
+<label><input type="checkbox" name="features" value="Contact / quote form">Contact / quote form</label>
+<label><input type="checkbox" name="features" value="Edit it myself (admin)">Edit it myself (admin)</label>
+<label><input type="checkbox" name="features" value="Not sure yet">Not sure yet</label>
+</div></fieldset>
+<div class="row2">
+<div><label for="bf-timeline">Timeline</label>
+<select id="bf-timeline" name="timeline">
+<option value="">No rush</option>
+<option>As soon as possible</option>
+<option>Within a month</option>
+<option>1–3 months</option>
+<option>Just exploring</option>
+</select></div>
+<div><label for="bf-budget">Budget (optional)</label>
+<select id="bf-budget" name="budget">
+<option value="">Prefer to discuss</option>
+<option>Under $300</option>
+<option>$300–$750</option>
+<option>$750–$1,500</option>
+<option>$1,500+</option>
+</select></div>
+</div>
+<label for="bf-message">Tell me about the project *</label>
+<textarea id="bf-message" name="message" rows="5" placeholder="What does your business do, and what should the website do for you?" required></textarea>
+<button type="submit">Send build request →</button>
+<p class="fine">No spam, no obligation — you get a straight answer on cost and timing.</p>
+</form></div>
+<div class="showcase" aria-label="Websites built by Siafu Linux">
+<div class="show-frame" id="show-frame">
+<div class="show-slide active"><img src="https://siafulinux.ct.ws/images/armory.jpg" alt="Alexander Armory website homepage"><div class="show-cap"><b>Alexander Armory</b><span>Live business site — catalogue, services, gallery, reviews, custom admin · <a href="https://alexanderarmory.com">alexanderarmory.com</a></span></div></div>
+<div class="show-slide"><img src="https://siafulinux.ct.ws/images/williamson.jpg" alt="Williamson Gun Traders website homepage" loading="lazy"><div class="show-cap"><b>Williamson Gun Traders</b><span>Gun shop &amp; indoor range site — in development, launch pending</span></div></div>
+<div class="show-slide"><img src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fonce.ct.ws?w=1200" alt="Once Upon a Feather website homepage" loading="lazy"><div class="show-cap"><b>Once Upon a Feather</b><span>Farm storefront — live · <a href="https://once.ct.ws">once.ct.ws</a></span></div></div>
+</div>
+<div class="show-dots" id="show-dots"></div>
+</div>
+</div></section>
 <footer><p>🐜 Siafu Linux · Georgia, United States · <a href="https://github.com/siafulinux">github.com/siafulinux</a></p></footer>
 <a class="stickycta" href="#contact">🚀 Build my website</a>
 <script>
@@ -387,4 +474,25 @@ document.querySelectorAll('a[href="#terminal"]').forEach(function(a){a.addEventL
 </script>
 
 <script>(function(){var c=document.querySelector('.stickycta'),t=document.getElementById('contact');if(!c||!t||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){c.classList.toggle('hide',e[0].isIntersecting);},{threshold:.12}).observe(t);})();</script>
+
+<script>
+(function(){
+var frame=document.getElementById('show-frame');if(!frame)return;
+var slides=frame.querySelectorAll('.show-slide'),dotsBox=document.getElementById('show-dots'),i=0,timer=null;
+var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+slides.forEach(function(_,n){
+ var d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Show website '+(n+1));
+ if(n===0)d.className='active';
+ d.addEventListener('click',function(){go(n);restart();});
+ dotsBox.appendChild(d);
+});
+var dots=dotsBox.querySelectorAll('button');
+function go(n){slides[i].classList.remove('active');dots[i].classList.remove('active');i=n;slides[i].classList.add('active');dots[i].classList.add('active');}
+function next(){go((i+1)%slides.length);}
+function restart(){if(reduced)return;clearInterval(timer);timer=setInterval(next,5000);}
+frame.addEventListener('mouseenter',function(){clearInterval(timer);});
+frame.addEventListener('mouseleave',restart);
+restart();
+})();
+</script>
 </body></html>
