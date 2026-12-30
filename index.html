@@ -110,6 +110,11 @@ section[id]{scroll-margin-top:110px}
 .hero-id h1{margin:0}
 .avatar{width:104px;height:104px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #1db954;box-shadow:0 0 0 4px rgba(29,185,84,.15),0 0 32px rgba(29,185,84,.45);background:#020a05}
 @media(max-width:700px){.hero-id{gap:14px}.avatar{width:76px;height:76px}}
+
+/* clickable websites 2026-12-30 */
+.stats a,.proof a{color:#57e389;text-decoration:underline;text-underline-offset:3px}
+.stats a:hover,.proof a:hover{color:#38d6f2}
+.term-body a{color:#38d6f2;text-decoration:underline;text-underline-offset:3px}
 </style></head><body>
 <header><nav><div class="brand">🐜 SIAFU LINUX</div><div class="navlinks"><a href="#web-development">Web Development</a> · <a href="#work">Live Work</a> · <a href="#projects">Projects</a> · <a href="#writing">Writing</a> · <a href="#skills">Skills</a> · <a href="#contact">Contact</a></div><a class="navcta" href="#contact">Build my website →</a></nav></header>
 <section class="hero"><div class="hero-grid">
@@ -119,7 +124,7 @@ section[id]{scroll-margin-top:110px}
 <p class="role">IT Support · Linux Systems · Web Development</p></div></div>
 <p class="lede">18+ years supporting people and systems, now building live business websites and self-hosted services end to end — designed, deployed, secured, and maintained. Explore the work, or ask the terminal.</p>
 <div class="actions"><a class="btn" href="#web-development">🌐 Web development →</a><a class="btn-ghost" href="#projects">Explore projects</a></div>
-<div class="stats"><div><b>14</b><span>Projects</span></div><div><b>18+</b><span>Years in support</span></div><div><b>4</b><span>Write-ups</span></div><div><b>Live</b><span>alexanderarmory.com</span></div></div>
+<div class="stats"><div><b>14</b><span>Projects</span></div><div><b>18+</b><span>Years in support</span></div><div><b>4</b><span>Write-ups</span></div><div><b>Live</b><span><a href="https://alexanderarmory.com">alexanderarmory.com</a></span></div></div>
 </div>
 <div>
 <section class="terminal" id="terminal" aria-label="Interactive portfolio terminal">
@@ -131,12 +136,12 @@ section[id]{scroll-margin-top:110px}
 </section>
 <noscript><p>Interactive terminal needs JavaScript — every command has a section below: <a href="#web-development">web development</a>, <a href="#projects">projects</a>, <a href="#skills">skills</a>, <a href="#contact">contact</a>.</p></noscript>
 </div></div>
-<div class="proof"><div><b>Live</b>alexanderarmory.com in production</div><div><b>18+ years</b>supporting people &amp; systems</div><div><b>End-to-end</b>design · build · deploy · maintain</div><div><b>Linux-first</b>self-hosted, secure, honest</div></div>
+<div class="proof"><div><b>Live</b><a href="https://alexanderarmory.com">alexanderarmory.com</a> in production</div><div><b>18+ years</b>supporting people &amp; systems</div><div><b>End-to-end</b>design · build · deploy · maintain</div><div><b>Linux-first</b>self-hosted, secure, honest</div></div>
 </section>
 <section id="web-development"><div class="webdev-banner"><div><p class="meta">Web development</p><h2 style="margin:.2em 0">Need a website built properly?</h2><p style="margin:0">Business websites with editors clients can actually use — live proof below, then tell me what you need.</p></div><a class="btn" href="#contact">🚀 Request a website build</a></div></section>
 <section id="work"><h2>Featured live work</h2><div class="glass"><h3>Alexander Armory — <a href="https://alexanderarmory.com">alexanderarmory.com</a></h3>
 <p>A live business website for a gunsmithing and precision machine shop: product catalogue, services, gallery, support/FAQ, customer reviews, product registration, and contact — with a custom admin and full-page block editor so the shop updates everything itself. Client code stays private; this is a public case study only.</p>
-<img class="heroimg" src="https://alexanderarmory.com/media/photo-workbench-service.jpg" alt="Alexander Armory workshop"></div></section>
+<a href="https://alexanderarmory.com"><img class="heroimg" src="https://alexanderarmory.com/media/photo-workbench-service.jpg" alt="Alexander Armory workshop"></a></div></section>
 <section><h2>What Siafu Linux does</h2><div class="grid">
 <div class="card"><h3>Business websites</h3><p>Design, build, deployment, and maintenance, with editors clients can actually use.</p></div>
 <div class="card"><h3>IT support</h3><p>Workstations, printers, mobile devices, and everyday applications — including a PHP/MySQL department platform run for about two years.</p></div>
@@ -189,6 +194,21 @@ tour:["plotting route"]
 };
 var aliases={about:'whoami',websites:'web',website:'web',build:'contact',hire:'contact',articles:'writing',credentials:'skills',game:'hack',play:'hack'};
 var completions=Object.keys(cmds).concat(Object.keys(aliases)).concat(['hack','quit']);
+
+var siteLinks={'alexanderarmory.com':'https://alexanderarmory.com','github.com/siafulinux':'https://github.com/siafulinux','siafulinux.ct.ws':'https://siafulinux.ct.ws','siafulinux.github.io':'https://siafulinux.github.io'};
+function linkify(el){
+ var text=el.textContent;
+ var re=/(alexanderarmory\.com|github\.com\/siafulinux|siafulinux\.ct\.ws|siafulinux\.github\.io)/g;
+ if(!re.test(text))return;
+ el.textContent='';
+ var last=0,m;re.lastIndex=0;
+ while((m=re.exec(text))!==null){
+  if(m.index>last)el.appendChild(document.createTextNode(text.slice(last,m.index)));
+  var a=document.createElement('a');a.href=siteLinks[m[0]];a.textContent=m[0];a.target='_blank';a.rel='noopener';
+  el.appendChild(a);last=m.index+m[0].length;
+ }
+ if(last<text.length)el.appendChild(document.createTextNode(text.slice(last)));
+}
 function scroll(){out.scrollTop=out.scrollHeight;}
 function line(text,cls){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=text;out.appendChild(d);scroll();return d;}
 function later(fn,ms){if(reduced){fn();return 0;}var t=setTimeout(fn,ms);timers.push(t);return t;}
@@ -213,7 +233,7 @@ function processSteps(steps,done){
 }
 function stream(text,cls,done){
  var lines=text.split('\n');
- if(reduced){lines.forEach(function(l){line(l,cls);});done();return;}
+ if(reduced){lines.forEach(function(l){linkify(line(l,cls));});done();return;}
  var i=0;
  (function next(){
   if(cancelled)return;
@@ -225,7 +245,7 @@ function stream(text,cls,done){
    if(cancelled){clearInterval(iv);return;}
    pos=Math.min(full.length,pos+step);
    d.textContent=full.slice(0,pos);d.appendChild(cur);scroll();
-   if(pos>=full.length){clearInterval(iv);d.textContent=full;scroll();i++;later(next,70);}
+   if(pos>=full.length){clearInterval(iv);d.textContent=full;linkify(d);scroll();i++;later(next,70);}
   },16);
   timers.push(iv);
  })();
