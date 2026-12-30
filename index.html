@@ -95,6 +95,15 @@ section[id]{scroll-margin-top:110px}
 .term-input{caret-color:#57e389}
 .term-input::placeholder{color:#3f6b4e}
 @media(prefers-reduced-motion:reduce){.term-body .stream-cursor{animation:none}}
+
+/* fixed console size + hack game 2026-12-30 */
+.terminal{height:470px;min-height:470px;align-self:start;box-sizing:border-box}
+.term-body{flex:1 1 auto;min-height:0;max-height:none}
+.chips,.term-form,.term-hint{flex:none}
+.term-body .game{color:#38d6f2}
+.term-body .trace{color:#ff7b72}
+@media(max-width:860px){.terminal{height:440px;min-height:440px}}
+@media(max-width:700px){.terminal{height:430px;min-height:430px}.term-body{min-height:0;max-height:none}}
 </style></head><body>
 <header><nav><div class="brand">🐜 SIAFU LINUX</div><div class="navlinks"><a href="#web-development">Web Development</a> · <a href="#work">Live Work</a> · <a href="#projects">Projects</a> · <a href="#writing">Writing</a> · <a href="#skills">Skills</a> · <a href="#contact">Contact</a></div><a class="navcta" href="#contact">Build my website →</a></nav></header>
 <section class="hero"><div class="hero-grid">
@@ -147,7 +156,7 @@ if(!out||!form||!input)return;
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var hist=[],hi=-1,busy=false,queue=[],timers=[],cancelled=false;
 var cmds={
-help:"Commands: whoami · web · projects · skills · experience · writing · github · contact · clear\nTry: web  — or tap a chip below.",
+help:"Commands: whoami · web · projects · skills · experience · writing · github · contact · clear\nGame: hack — crack the password before the trace completes.\nTry: web  — or tap a chip below.",
 whoami:"siafu-linux — IT support, Linux systems & web development · Georgia, United States\n18+ years supporting people and systems; building live websites and self-hosted services.",
 web:"WEB DEVELOPMENT\nLive: alexanderarmory.com — catalogue, services, gallery, support/FAQ, reviews, registration, contact, custom admin + block editor.\n→ Scroll to #web-development, or type: contact",
 projects:"14 projects with honest status labels — operational, in development, experimental, planned.\nHighlights: HexVault, Offsec Toolkit, Pi-hole+Unbound+Squid, Resoniq.\n→ #projects",
@@ -172,8 +181,8 @@ contact:["opening contact channel"],
 ls:["listing ~/portfolio"],
 tour:["plotting route"]
 };
-var aliases={about:'whoami',websites:'web',website:'web',build:'contact',hire:'contact',articles:'writing',credentials:'skills'};
-var completions=Object.keys(cmds).concat(Object.keys(aliases));
+var aliases={about:'whoami',websites:'web',website:'web',build:'contact',hire:'contact',articles:'writing',credentials:'skills',game:'hack',play:'hack'};
+var completions=Object.keys(cmds).concat(Object.keys(aliases)).concat(['hack','quit']);
 function scroll(){out.scrollTop=out.scrollHeight;}
 function line(text,cls){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=text;out.appendChild(d);scroll();return d;}
 function later(fn,ms){if(reduced){fn();return 0;}var t=setTimeout(fn,ms);timers.push(t);return t;}
@@ -219,12 +228,72 @@ function finish(){
  busy=false;cancelled=false;
  if(queue.length){var nextCmd=queue.shift();later(function(){run(nextCmd);},60);}
 }
+
+var game=null;
+var hackWords=['SERVER','ROUTER','CIPHER','PACKET','SOCKET','KERNEL','DAEMON','VECTOR','SIGNAL','ACCESS','BREACH','STATIC','BINARY','CODING','HACKER','TROJAN'];
+function likeness(a,b){var n=0;for(var i=0;i<a.length;i++){if(a[i]===b[i])n++;}return n;}
+function traceBar(pct){var filled=Math.round(pct/10),bar='';for(var i=0;i<10;i++)bar+=i<filled?'█':'░';return '['+bar+'] '+pct+'%';}
+function startHack(){
+ var pool=hackWords.slice();
+ for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+ var candidates=pool.slice(0,8);
+ game={password:candidates[Math.floor(Math.random()*candidates.length)],candidates:candidates,attempts:4,tried:{}};
+ var rows=[];
+ for(var r=0;r<candidates.length;r+=2){
+  rows.push('  ['+(r+1)+'] '+candidates[r]+'    ['+(r+2)+'] '+candidates[r+1]);
+ }
+ processSteps(['probing target','bypassing firewall','password lock engaged'],function(){
+  stream('⚠ TRACEBREAKER — unauthorized access detected\nOne of these is the password. 4 attempts before the trace completes.\n'+rows.join('\n')+'\nType a word or its number. Likeness = letters in the right place.\n`quit` to disconnect.','game',finish);
+ });
+}
+function guessHack(raw){
+ var g=raw.trim().toUpperCase();
+ if(/^[1-8]$/.test(g))g=game.candidates[parseInt(g,10)-1];
+ if(game.candidates.indexOf(g)===-1){
+  stream('"'+raw.trim()+'" is not on the candidate list — no attempt used.\nType a listed word or its number, or `quit`.','warn',finish);
+  return;
+ }
+ if(game.tried[g]){
+  stream(g+' already tried — no attempt used.','warn',finish);
+  return;
+ }
+ game.tried[g]=true;
+ var like=likeness(g,game.password);
+ processSteps(['injecting '+g,'comparing signature'],function(){
+  if(g===game.password){
+   var used=5-game.attempts;
+   game=null;
+   stream('ACCESS GRANTED ✓\nPassword cracked in '+used+(used===1?' attempt':' attempts')+'. Trace evaded.\nType `hack` to play again.','ok',finish);
+   return;
+  }
+  game.attempts--;
+  var pct=(4-game.attempts)*25;
+  if(game.attempts<=0){
+   var pw=game.password;game=null;
+   stream('✗ ACCESS DENIED — likeness '+like+'/6\nTRACE COMPLETE '+traceBar(100)+'\nConnection terminated. The password was '+pw+'.\nType `hack` to try again.','trace',finish);
+  }else{
+   stream('✗ ACCESS DENIED — likeness '+like+'/6\nTrace '+traceBar(pct)+' · '+game.attempts+(game.attempts===1?' attempt':' attempts')+' left','trace',finish);
+  }
+ });
+}
 function run(raw){
  var c=(raw||'').trim(); if(!c)return;
  if(busy){queue.push(c);return;}
  busy=true;cancelled=false;
  line('siafu@linux:~$ '+c,'cmdline'); hist.push(c); hi=hist.length;
  var key=c.toLowerCase().split(/\s+/)[0]; key=aliases[key]||key;
+ if(game){
+  if(key==='quit'||key==='exit'){
+   game=null;
+   processSteps(['closing connection'],function(){stream('Disconnected. Trace lost. Type `hack` to play again.','muted',finish);});
+  }else if(key==='help'){
+   stream('TRACEBREAKER: type a candidate word or its number.\nLikeness = letters in the right place. `quit` to disconnect.','game',finish);
+  }else{
+   guessHack(c);
+  }
+  return;
+ }
+ if(key==='hack'){startHack();return;}
  if(key==='clear'){
   processSteps(['clearing screen'],function(){out.innerHTML='';line('Screen cleared. Type `help` to begin again.','muted');finish();});
   return;
@@ -254,7 +323,7 @@ function typeAndRun(c){
  },42);
  timers.push(iv);
 }
-['help','whoami','web','projects','skills','contact'].forEach(function(c){
+['help','whoami','web','projects','skills','contact','hack'].forEach(function(c){
  var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;
  b.addEventListener('click',function(){typeAndRun(c);input.focus();});chips.appendChild(b);
 });
@@ -265,7 +334,7 @@ function boot(){
   ['[ ok ] mounting /portfolio (read-only)','ok'],
   ['[ ok ] loading project registry ... 14 entries','ok'],
   ['[ ok ] terminal ready','ok'],
-  ['Type `help`, tap a chip, or try `web` for website development.','muted']
+  ['Type `help`, tap a chip, try `web` — or `hack` for a game.','muted']
  ];
  if(reduced){bootLines.forEach(function(b){line(b[0],b[1]);});busy=false;run('whoami');return;}
  var i=0;
@@ -280,7 +349,7 @@ form.addEventListener('submit',function(e){e.preventDefault();var v=input.value;
 input.addEventListener('keydown',function(e){
  if(e.key==='c'&&e.ctrlKey&&busy){
   e.preventDefault();cancelled=true;clearTimers();queue=[];
-  line('^C','warn');busy=false;input.value='';
+  line('^C','warn');busy=false;game=null;input.value='';
  }
  else if(e.key==='ArrowUp'){e.preventDefault();if(hi>0){hi--;input.value=hist[hi]||'';}}
  else if(e.key==='ArrowDown'){e.preventDefault();if(hi<hist.length-1){hi++;input.value=hist[hi]||'';}else{hi=hist.length;input.value='';}}
