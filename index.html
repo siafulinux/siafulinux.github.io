@@ -83,6 +83,18 @@ section[id]{scroll-margin-top:110px}
  .stickycta{transition:opacity .25s,transform .25s}
  .stickycta.hide{opacity:0;pointer-events:none;transform:translateY(16px)}
 }
+
+/* terminal processing feel 2026-12-30 */
+.terminal{position:relative;background:radial-gradient(120% 140% at 50% 0%,#06240f 0%,#020a05 55%,#010503 100%)}
+.terminal::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(87,227,137,.035) 0 1px,transparent 1px 3px)}
+.term-body{text-shadow:0 0 6px rgba(87,227,137,.25);scrollbar-width:thin;scrollbar-color:#14532d transparent}
+.term-body .proc{color:#7fae90}
+.term-body .ok{color:#57e389}
+.term-body .spin{color:#38d6f2}
+.term-body .stream-cursor{display:inline-block;width:8px;height:1em;background:#57e389;vertical-align:text-bottom;margin-left:2px;animation:blink 1s steps(1) infinite}
+.term-input{caret-color:#57e389}
+.term-input::placeholder{color:#3f6b4e}
+@media(prefers-reduced-motion:reduce){.term-body .stream-cursor{animation:none}}
 </style></head><body>
 <header><nav><div class="brand">🐜 SIAFU LINUX</div><div class="navlinks"><a href="#web-development">Web Development</a> · <a href="#work">Live Work</a> · <a href="#projects">Projects</a> · <a href="#writing">Writing</a> · <a href="#skills">Skills</a> · <a href="#contact">Contact</a></div><a class="navcta" href="#contact">Build my website →</a></nav></header>
 <section class="hero"><div class="hero-grid">
@@ -132,7 +144,8 @@ section[id]{scroll-margin-top:110px}
 (function(){
 var out=document.getElementById('term-output'),form=document.getElementById('term-form'),input=document.getElementById('term-input'),chips=document.getElementById('term-chips');
 if(!out||!form||!input)return;
-var hist=[],hi=-1;
+var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var hist=[],hi=-1,busy=false,queue=[],timers=[],cancelled=false;
 var cmds={
 help:"Commands: whoami · web · projects · skills · experience · writing · github · contact · clear\nTry: web  — or tap a chip below.",
 whoami:"siafu-linux — IT support, Linux systems & web development · Georgia, United States\n18+ years supporting people and systems; building live websites and self-hosted services.",
@@ -146,28 +159,130 @@ contact:"Request a website build or reach out about IT support / web roles:\n→
 ls:"live-work/  projects/  writing/  skills/  web-development/  contact/",
 tour:"Start: web → projects → skills → contact. Type each one, or just scroll — same site, two ways in."
 };
+var proc={
+help:["loading command index"],
+whoami:["querying identity record","verifying credentials"],
+web:["loading live-work records","resolving alexanderarmory.com"],
+projects:["scanning project registry","14 entries found"],
+skills:["loading skill matrix"],
+experience:["reading service history"],
+writing:["indexing write-ups","4 entries found"],
+github:["resolving github.com/siafulinux"],
+contact:["opening contact channel"],
+ls:["listing ~/portfolio"],
+tour:["plotting route"]
+};
 var aliases={about:'whoami',websites:'web',website:'web',build:'contact',hire:'contact',articles:'writing',credentials:'skills'};
 var completions=Object.keys(cmds).concat(Object.keys(aliases));
-function line(text,cls){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=text;out.appendChild(d);out.scrollTop=out.scrollHeight;}
-function echo(c){line('siafu@linux:~$ '+c,'cmdline');}
+function scroll(){out.scrollTop=out.scrollHeight;}
+function line(text,cls){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=text;out.appendChild(d);scroll();return d;}
+function later(fn,ms){if(reduced){fn();return 0;}var t=setTimeout(fn,ms);timers.push(t);return t;}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+var frames=['⠋','⠙','⠹','⠸','⠼','⠴','⠦','⠧','⠇','⠏'];
+function processSteps(steps,done){
+ if(reduced||!steps||!steps.length){done();return;}
+ var i=0;
+ (function next(){
+  if(cancelled)return;
+  if(i>=steps.length){done();return;}
+  var label=steps[i],d=line('','proc'),f=0;
+  var iv=setInterval(function(){d.textContent=frames[f++%frames.length]+' '+label+' ...';scroll();},70);
+  timers.push(iv);
+  later(function(){
+   clearInterval(iv);
+   if(cancelled)return;
+   d.className='ok';d.textContent='[ ok ] '+label;scroll();
+   i++;later(next,90);
+  },320+Math.random()*260);
+ })();
+}
+function stream(text,cls,done){
+ var lines=text.split('\n');
+ if(reduced){lines.forEach(function(l){line(l,cls);});done();return;}
+ var i=0;
+ (function next(){
+  if(cancelled)return;
+  if(i>=lines.length){done();return;}
+  var full=lines[i],d=line('',cls),cur=document.createElement('span');
+  cur.className='stream-cursor';d.appendChild(cur);
+  var pos=0,step=Math.max(2,Math.ceil(full.length/22));
+  var iv=setInterval(function(){
+   if(cancelled){clearInterval(iv);return;}
+   pos=Math.min(full.length,pos+step);
+   d.textContent=full.slice(0,pos);d.appendChild(cur);scroll();
+   if(pos>=full.length){clearInterval(iv);d.textContent=full;scroll();i++;later(next,70);}
+  },16);
+  timers.push(iv);
+ })();
+}
+function finish(){
+ busy=false;cancelled=false;
+ if(queue.length){var nextCmd=queue.shift();later(function(){run(nextCmd);},60);}
+}
 function run(raw){
- var c=(raw||'').trim(); if(!c)return; echo(c); hist.push(c); hi=hist.length;
+ var c=(raw||'').trim(); if(!c)return;
+ if(busy){queue.push(c);return;}
+ busy=true;cancelled=false;
+ line('siafu@linux:~$ '+c,'cmdline'); hist.push(c); hi=hist.length;
  var key=c.toLowerCase().split(/\s+/)[0]; key=aliases[key]||key;
- if(key==='clear'){out.innerHTML='';line('Screen cleared. Type `help` to begin again.','muted');return;}
- if(/sudo|rm\s+-rf|cat\s+\/etc|ssh\s|nmap\s|wget|curl\s|eval|drop\s+table|<script/i.test(c)){line('Nice try — this terminal is read-only and simulated. No shell access here. Type `help`.','warn');return;}
- if(cmds[key]){line(cmds[key]);}
- else{line('No command named "'+key+'". Try: help, web, projects, contact','warn');}
+ if(key==='clear'){
+  processSteps(['clearing screen'],function(){out.innerHTML='';line('Screen cleared. Type `help` to begin again.','muted');finish();});
+  return;
+ }
+ if(/sudo|rm\s+-rf|cat\s+\/etc|ssh\s|nmap\s|wget|curl\s|eval|drop\s+table|<script/i.test(c)){
+  processSteps(['checking permissions'],function(){
+   stream('Nice try — this terminal is read-only and simulated. No shell access here. Type `help`.','warn',finish);
+  });
+  return;
+ }
+ if(cmds[key]){
+  processSteps(proc[key]||['processing query'],function(){stream(cmds[key],'',finish);});
+ }else{
+  processSteps(['searching command index'],function(){
+   stream('No command named "'+key+'". Try: help, web, projects, contact','warn',finish);
+  });
+ }
+}
+function typeAndRun(c){
+ if(busy||reduced){run(c);return;}
+ busy=true;cancelled=false;input.value='';
+ var i=0;
+ var iv=setInterval(function(){
+  if(cancelled){clearInterval(iv);busy=false;input.value='';return;}
+  input.value=c.slice(0,++i);
+  if(i>=c.length){clearInterval(iv);later(function(){input.value='';busy=false;run(c);},180);}
+ },42);
+ timers.push(iv);
 }
 ['help','whoami','web','projects','skills','contact'].forEach(function(c){
  var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;
- b.addEventListener('click',function(){run(c);input.focus();});chips.appendChild(b);
+ b.addEventListener('click',function(){typeAndRun(c);input.focus();});chips.appendChild(b);
 });
-line('SIAFU LINUX — interactive portfolio shell','cmdline');
-line('Type `help`, tap a chip, or try `web` for website development.','muted');
-run('whoami');
-form.addEventListener('submit',function(e){e.preventDefault();run(input.value);input.value='';input.focus();});
+function boot(){
+ busy=true;cancelled=false;
+ var bootLines=[
+  ['SIAFU LINUX — interactive portfolio shell','cmdline'],
+  ['[ ok ] mounting /portfolio (read-only)','ok'],
+  ['[ ok ] loading project registry ... 14 entries','ok'],
+  ['[ ok ] terminal ready','ok'],
+  ['Type `help`, tap a chip, or try `web` for website development.','muted']
+ ];
+ if(reduced){bootLines.forEach(function(b){line(b[0],b[1]);});busy=false;run('whoami');return;}
+ var i=0;
+ (function next(){
+  if(cancelled){busy=false;return;}
+  if(i>=bootLines.length){busy=false;later(function(){typeAndRun('whoami');},250);return;}
+  line(bootLines[i][0],bootLines[i][1]);i++;later(next,i===1?220:170);
+ })();
+}
+boot();
+form.addEventListener('submit',function(e){e.preventDefault();var v=input.value;input.value='';run(v);input.focus();});
 input.addEventListener('keydown',function(e){
- if(e.key==='ArrowUp'){e.preventDefault();if(hi>0){hi--;input.value=hist[hi]||'';}}
+ if(e.key==='c'&&e.ctrlKey&&busy){
+  e.preventDefault();cancelled=true;clearTimers();queue=[];
+  line('^C','warn');busy=false;input.value='';
+ }
+ else if(e.key==='ArrowUp'){e.preventDefault();if(hi>0){hi--;input.value=hist[hi]||'';}}
  else if(e.key==='ArrowDown'){e.preventDefault();if(hi<hist.length-1){hi++;input.value=hist[hi]||'';}else{hi=hist.length;input.value='';}}
  else if(e.key==='Tab'){e.preventDefault();var v=input.value.toLowerCase();var m=completions.filter(function(x){return x.indexOf(v)===0&&x!==v;});if(m.length)input.value=m[0];}
  else if(e.key==='Escape'){input.value='';}
